@@ -30,6 +30,7 @@ from ultralytics.utils.torch_utils import get_flops
 
 ROOT = Path(__file__).resolve().parents[2]
 CONDITION_KEY = {"dawn": "weather", "acdc6": "condition"}
+DATASET_YAML = {"dawn": "dawn6", "acdc6": "acdc6"}  # dataset folder name -> cfg/datasets YAML stem
 
 
 def load_conditions(dataset_root: Path, project: Path) -> dict[str, list[Path]]:
@@ -48,7 +49,9 @@ def condition_yaml(project: Path, dataset_root: Path, condition: str, files: lis
     list_file = project / dataset_root / "lists" / f"val_{condition}.txt"
     list_file.parent.mkdir(exist_ok=True)
     list_file.write_text("\n".join(str(f) for f in files) + "\n")
-    base = yaml.safe_load((project / "ultralytics/cfg/datasets" / f"{dataset_root.name}.yaml").read_text())
+    base = yaml.safe_load(
+        (project / "ultralytics/cfg/datasets" / f"{DATASET_YAML[dataset_root.name]}.yaml").read_text()
+    )
     cfg = {"path": str((project / dataset_root).resolve()), "train": str(list_file), "val": str(list_file),
            "names": base["names"]}
     out = list_file.with_suffix(".yaml")
